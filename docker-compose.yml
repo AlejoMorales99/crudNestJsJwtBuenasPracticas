@@ -1,0 +1,17 @@
+services:
+  mysql:
+    image: mysql
+    container_name: mysql_nest
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: usuariosNestJs
+      MYSQL_USER: alejandro
+      MYSQL_PASSWORD: alejandro123
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+volumes:
+  mysql_data:

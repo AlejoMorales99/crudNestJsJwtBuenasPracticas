@@ -3,16 +3,21 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Usuario } from './entities/usuario.entity';
 import { CreateUserDto } from './dto/create-usuario.dto';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UserService {
-  constructor(@InjectRepository(Usuario) private usuarioRepository: Repository<Usuario>) {}
+  constructor(@InjectRepository(Usuario) private usuarioRepository: Repository<Usuario>) { }
 
   async createUser(createUserDto: CreateUserDto): Promise<boolean> {
     try {
+
+      const saltRounds = 10;
+      const hashedPassword = await bcrypt.hash(createUserDto.password, saltRounds);
+
       const usuario = this.usuarioRepository.create({
         usuario: createUserDto.userName,
-        password: createUserDto.password,
+        password: hashedPassword,
         correo: createUserDto.email,
         edad: createUserDto.age,
       });
@@ -24,7 +29,7 @@ export class UserService {
     }
   }
 
-  async getUsers() : Promise<boolean | Usuario[]>   {
+  async getUsers(): Promise<boolean | Usuario[]> {
 
     try {
       return await this.usuarioRepository.find();
@@ -33,6 +38,30 @@ export class UserService {
       return false;
     }
 
-    
+
   }
+
+
+  async getUser(id: number): Promise<Usuario | false | null> {
+    try {
+      const usuario = await this.usuarioRepository.findOneBy({ id: id });
+      return usuario;
+    } catch (error) {
+      console.log(error);
+      return false;
+    }
+  }
+
+
+   async deleteUser(id: number): Promise<Usuario | false | null> {
+    try {
+      const deleteUsuario = await this.usuarioRepository.findOneBy({ id: id });
+      return deleteUsuario;
+    } catch (error) {
+      console.log(error);
+      return false;
+    }
+  }
+
+
 }
